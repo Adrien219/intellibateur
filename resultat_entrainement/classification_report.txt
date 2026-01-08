@@ -1,0 +1,10 @@
+              precision    recall  f1-score   support
+
+    heat_cmd       0.95      0.99      0.97       151
+    vent_cmd       0.99      0.94      0.96       143
+   humid_cmd       0.99      0.56      0.72       148
+
+   micro avg       0.97      0.83      0.90       442
+   macro avg       0.97      0.83      0.88       442
+weighted avg       0.97      0.83      0.88       442
+ samples avg       0.36      0.35      0.36       442

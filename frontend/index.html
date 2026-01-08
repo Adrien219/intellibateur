@@ -1,0 +1,2501 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartIncub Pro - Système Intelligent d'Incubation</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-dark: #c58e0e;
+            --primary: #dea137;
+            --primary-light: #d2af5e;
+            --primary-extra-light: #efdfb8;
+            --accent: #d68205;
+            --accent-light: #FFB74D;
+            --background: #f5f5f5;
+            --card-bg: #FFFFFF;
+            --text-dark: #212121;
+            --text-medium: #424242;
+            --text-light: #757575;
+            --success: #4CAF50;
+            --warning: #ffd207;
+            --danger: #F44336;
+            --info: #2196F3;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        .sidebar {
+            width: 250px;
+            background: var(--primary-dark);
+            color: white;
+            padding: 20px 0;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+        }
+
+        .logo-container {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            font-size: 28px;
+            color: var(--accent-light);
+        }
+
+        .logo h1 {
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0 15px;
+        }
+
+        .nav-item {
+            margin-bottom: 5px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            border-radius: 6px;
+            transition: var(--transition);
+            gap: 12px;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .nav-link i {
+            width: 24px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 20px 30px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+        }
+
+        .header h2 {
+            color: var(--primary-dark);
+            font-size: 28px; 
+            font-weight: 600;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .connection-status {
+            display: flex;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.1);
+            padding: 8px 15px;
+            border-radius: 24px;
+        }
+        
+        .connection-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            margin-right: 10px;
+            box-shadow: 0 0 8px currentColor;
+        }
+        
+        .connected { background-color: var(--success); }
+        .disconnected { background-color: var(--danger); animation: pulse 1.5s infinite; }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 24px;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title i {
+            color: var(--primary);
+        }
+
+        .card-actions button {
+            background: var(--primary-extra-light);
+            color: var(--primary-dark);
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .card-actions button:hover {
+            background: var(--primary-light);
+            color: white;
+        }
+
+        /* Stats Cards */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .temp .stat-icon { background: rgba(244, 67, 54, 0.15); color: var(--danger); }
+        .humidity .stat-icon { background: rgba(33, 150, 243, 0.15); color: var(--info); }
+        .hatch-rate .stat-icon { background: rgba(76, 175, 80, 0.15); color: var(--success); }
+        .time .stat-icon { background: rgba(255, 152, 0, 0.15); color: var(--accent); }
+
+        .stat-info h3 {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+
+        .stat-info .value {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .stat-info .trend {
+            font-size: 12px;
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .trend.up { color: var(--success); }
+        .trend.down { color: var(--danger); }
+
+        /* Controls */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .control-item {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .progress-container {
+            margin: 15px 0;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--text-medium);
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+
+        .temp .progress-fill { background: linear-gradient(90deg, #4CAF50, #FFC107, #F44336); }
+        .humidity .progress-fill { background: linear-gradient(90deg, #BBDEFB, #2196F3); }
+        .hatch .progress-fill { background: linear-gradient(90deg, #FFECB3, #FF9800); }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary-extra-light);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-accent:hover {
+            background: var(--accent-light);
+        }
+
+        /* History */
+        .history-list {
+            list-style: none;
+        }
+
+        .history-item {
+            display: flex;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            gap: 15px;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .history-info {
+            flex: 1;
+        }
+
+        .history-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .history-time {
+            font-size: 13px;
+            color: var(--text-light);
+        }
+
+        .history-desc {
+            font-size: 14px;
+            color: var(--text-medium);
+        }
+
+        /* Status Indicator */
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background: rgba(76, 175, 80, 0.15);
+            color: var(--success);
+        }
+
+        .status-warning {
+            background: rgba(255, 193, 7, 0.15);
+            color: #FF9800;
+        }
+
+        .status-paused {
+            background: rgba(33, 150, 243, 0.15);
+            color: var(--info);
+        }
+        
+        /* Calibration */
+        .calibration-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .calibration-slider {
+            width: 100%;
+            margin: 10px 0;
+            -webkit-appearance: none;
+            height: 8px;
+            border-radius: 4px;
+            background: linear-gradient(to right, var(--primary), var(--primary-dark));
+            outline: none;
+        }
+        
+        .calibration-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--primary-dark);
+            cursor: pointer;
+            box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+            border: 2px solid white;
+        }
+        
+        .calibration-value {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--primary-dark);
+            font-family: 'Montserrat', sans-serif;
+            text-align: center;
+            margin-top: 5px;
+        }
+        
+        .calibration-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        /* Chatbot */
+        .chat-toggle-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        
+        .chat-toggle-btn:hover {
+            transform: scale(1.1) translateY(-5px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .chat-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 2000;
+            align-items: flex-end;
+            justify-content: flex-end;
+            padding: 20px;
+        }
+        
+        .chat-container {
+            width: 100%;
+            max-width: 400px;
+            height: 500px;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .chat-overlay.active .chat-container {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .chat-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .chat-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .chat-close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 5px;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background: var(--primary-extra-light);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .message {
+            max-width: 80%;
+            padding: 10px 15px;
+            border-radius: 18px;
+            position: relative;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .bot-message {
+            align-self: flex-start;
+            background: white;
+            border: 1px solid rgba(139, 69, 19, 0.1);
+            border-bottom-left-radius: 5px;
+        }
+        
+        .user-message {
+            align-self: flex-end;
+            background: linear-gradient(to right, var(--primary), var(--primary-dark));
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .message-time {
+            font-size: 0.7rem;
+            color: var(--text-light);
+            margin-top: 5px;
+            text-align: right;
+        }
+        
+        .chat-input {
+            display: flex;
+            padding: 15px;
+            background: white;
+            border-top: 1px solid rgba(139, 69, 19, 0.1);
+        }
+        
+        .chat-input input {
+            flex: 1;
+            padding: 12px 15px;
+            border-radius: 30px;
+            border: 1px solid var(--gray);
+            font-size: 0.95rem;
+            margin-right: 10px;
+        }
+        
+        .chat-input button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 0 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .chat-input button:hover {
+            background: var(--primary-dark);
+        }
+        
+        .typing-indicator {
+            display: none;
+            align-self: flex-start;
+            background: white;
+            padding: 10px 15px;
+            border-radius: 18px;
+            border: 1px solid rgba(139, 69, 19, 0.1);
+            border-bottom-left-radius: 5px;
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+        
+        .typing-indicator span {
+            animation: blink 1.4s infinite;
+            opacity: 0.6;
+        }
+        
+        .typing-indicator span:nth-child(1) { animation-delay: 0s; }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+        
+        /* Conteneur de notifications */
+        .notifications-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 300px;
+            max-height: 80vh;
+            overflow-y: auto;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .notification {
+            padding: 12px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+            animation: slideIn 0.5s ease-out;
+            transition: all 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .notification i {
+            margin-right: 12px;
+            font-size: 1.3rem;
+            min-width: 25px;
+            text-align: center;
+        }
+        
+        .notification-info {
+            background: linear-gradient(to right, #e8f4fd, white);
+            border-left: 4px solid var(--primary);
+        }
+        
+        .notification-success {
+            background: linear-gradient(to right, #e8f7f0, white);
+            border-left: 4px solid var(--success);
+        }
+        
+        .notification-warning {
+            background: linear-gradient(to right, #fef7e8, white);
+            border-left: 4px solid var(--warning);
+        }
+        
+        .notification-danger {
+            background: linear-gradient(to right, #fceaea, white);
+            border-left: 4px solid var(--danger);
+        }
+        
+        /* Animation de disparition des notifications */
+        @keyframes fadeOut {
+            to { opacity: 0; max-height: 0; padding: 0; margin: 0; }
+        }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            .app-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                padding: 15px;
+            }
+            
+            .logo-container {
+                padding: 0 0 15px;
+            }
+            
+            .nav-menu {
+                display: flex;
+                overflow-x: auto;
+                gap: 5px;
+            }
+            
+            .nav-item {
+                margin-bottom: 0;
+            }
+            
+            .nav-link {
+                padding: 10px 15px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 15px;
+            }
+            
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Section cachée par défaut */
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        /* Diagramme d'éclosion */
+        .chart-container {
+            height: 250px;
+            margin-top: 20px;
+        }
+        
+        /* Gestion des alertes */
+        .alert-item {
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            background: rgba(255, 235, 238, 0.5);
+            border-left: 4px solid var(--danger);
+        }
+        
+        .alert-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--danger);
+        }
+        
+        .alert-time {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-bottom: 8px;
+        }
+        
+        .alert-desc {
+            font-size: 14px;
+        }
+        
+        /* Configuration */
+        .config-group {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .config-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* Modal de configuration réseau */
+        .network-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .network-content {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            font-size: 1rem;
+        }
+        
+        .form-btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            background: var(--primary);
+            color: white;
+            width: 100%;
+            justify-content: center;
+        }
+        
+        /* Jauge d'incubation */
+        .gauge-container {
+            position: relative;
+            width: 100%;
+            height: 180px;
+            margin-top: 20px;
+        }
+        
+        .gauge {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 170px;
+            height: 85px;
+            border-radius: 85px 85px 0 0;
+            overflow: hidden;
+            background: #f0f0f0;
+            border: 2px solid var(--primary-dark);
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .gauge-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 0%;
+            background: linear-gradient(to top, var(--primary), var(--primary-dark));
+            transition: height 1s ease;
+        }
+        
+        .gauge-cover {
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 75px;
+            border-radius: 75px 75px 0 0;
+            background: white;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 2px solid var(--primary-dark);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .gauge-value {
+            font-size: 1.9rem;
+            font-weight: bold;
+            color: var(--primary-dark);
+            margin-top: 30px;
+        }
+        
+        .gauge-label {
+            position: absolute;
+            bottom: 10px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-weight: 600;
+            color: var(--text-medium);
+            font-size: 1rem;
+        }
+        
+        /* Écran de déconnexion */
+        .disconnected-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: white;
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .disconnected-icon {
+            font-size: 4rem;
+            color: var(--danger);
+            margin-bottom: 20px;
+        }
+        
+        /* Style pour les données vides */
+        .data-placeholder {
+            color: var(--text-light);
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Navigation latérale -->
+        <nav class="sidebar">
+            <div class="logo-container">
+                <div class="logo">
+                    <i class="fas fa-egg"></i>
+                    <h1>SmartIncub Pro</h1>
+                </div>
+            </div>
+            
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="#" class="nav-link active" data-target="dashboard">
+                        <i class="fas fa-home"></i>
+                        Tableau de bord
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-target="configuration">
+                        <i class="fas fa-cogs"></i>
+                        Configuration
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-target="ia-analysis">
+                        <i class="fas fa-brain"></i>
+                        Analyse IA
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-target="history">
+                        <i class="fas fa-history"></i>
+                        Historique
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-target="calendar">
+                        <i class="fas fa-calendar-alt"></i>
+                        Calendrier
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-target="alerts">
+                        <i class="fas fa-bell"></i>
+                        Alertes
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-target="settings">
+                        <i class="fas fa-user-cog"></i>
+                        Paramètres
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        
+        <!-- Contenu principal -->
+        <main class="main-content">
+            <!-- Tableau de bord -->
+            <section id="dashboard" class="section active">
+                <div class="header">
+                    <h2>Tableau de bord d'incubation</h2>
+                    <div class="dashboard-header">
+                         Mode: <span id="current-mode">Automatique</span> | 
+                            MAJ: <span id="last-update">--/--/--/</span> | 
+                            Connectés: <span id="connected-devices">--:</span>
+                        </div>
+                    <div class="user-info">
+                        
+                        <div class="connection-status">
+                            <span class="connection-dot disconnected" id="connection-status"></span>
+                            <span id="connection-text">Déconnecté</span>
+                        </div>
+                        <div class="user-avatar">AM</div>
+                    </div>
+                </div>
+                
+                <!-- Statistiques principales -->
+                <div class="stats-container">
+                    <div class="stat-card temp">
+                        <div class="stat-icon">
+                            <i class="fas fa-thermometer-half"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Température</h3>
+                            <div class="value" id="temperature">--°C</div>
+                            <div class="trend" id="temp-trend">
+                                <i class="fas fa-arrow-right"></i>
+                                <span class="data-placeholder">Chargement...</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card humidity">
+                        <div class="stat-icon">
+                            <i class="fas fa-tint"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Humidité</h3>
+                            <div class="value" id="humidity">--%</div>
+                            <div class="trend" id="humidity-trend">
+                                <i class="fas fa-arrow-right"></i>
+                                <span class="data-placeholder">Chargement...</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card hatch-rate">
+                        <div class="stat-icon">
+                            <i class="fas fa-chart-pie"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Taux d'éclosion</h3>
+                            <div class="value" id="hatch-rate">--%</div>
+                            <div class="trend" id="hatch-trend">
+                                <i class="fas fa-arrow-right"></i>
+                                <span class="data-placeholder">Chargement...</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card time">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Temps restant</h3>
+                            <div class="value" id="remaining-time">--j --h</div>
+                            <div class="trend">
+                                Éclosion prévue: <span id="hatch-date" class="data-placeholder">--/--/----</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Grille principale -->
+                <div class="dashboard-grid">
+                    <!-- Contrôle d'incubation -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-sliders-h"></i>
+                                Contrôle d'incubation
+                            </div>
+                            <div class="card-actions">
+                                <button title="Réglages">
+                                    <i class="fas fa-cog"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="controls-grid">
+                            <div class="control-item temp">
+                                <h4>Température</h4>
+                                <div class="progress-container">
+                                    <div class="progress-label">
+                                        <span>35°C</span>
+                                        <span>37.8°C (idéal)</span>
+                                        <span>40°C</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" id="temp-progress" style="width: 68%;"></div>
+                                    </div>
+                                </div>
+                                <div class="btn-group">
+                                    <button class="btn btn-outline" id="decrease-temp">
+                                        <i class="fas fa-minus"></i> Diminuer
+                                    </button>
+                                    <button class="btn btn-outline" id="increase-temp">
+                                        <i class="fas fa-plus"></i> Augmenter
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="control-item humidity">
+                                <h4>Humidité</h4>
+                                <div class="progress-container">
+                                    <div class="progress-label">
+                                        <span>40%</span>
+                                        <span>55-60% (idéal)</span>
+                                        <span>80%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" id="humidity-progress" style="width: 58%;"></div>
+                                    </div>
+                                </div>
+                                <div class="btn-group">
+                                    <button class="btn btn-outline" id="decrease-humidity">
+                                        <i class="fas fa-minus"></i> Diminuer
+                                    </button>
+                                    <button class="btn btn-outline" id="increase-humidity">
+                                        <i class="fas fa-plus"></i> Augmenter
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="control-item hatch">
+                                <h4>Calibrage Capteurs</h4>
+                                <div class="progress-container">
+                                    <div class="progress-label">
+                                        <span>0%</span>
+                                        <span>Précision: <span id="calibration-value">--%</span></span>
+                                        <span>100%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" id="calibration-progress" style="width: 95%;"></div>
+                                    </div>
+                                </div>
+                                <div class="btn-group">
+                                    <button class="btn btn-accent" id="calibrate-btn">
+                                        <i class="fas fa-ruler"></i> Calibrer
+                                    </button>
+                                    <button class="btn btn-outline" id="recalibrate-btn">
+                                        <i class="fas fa-sync"></i> Recalibrer
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Détails du cycle -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-info-circle"></i>
+                                Détails du cycle
+                            </div>
+                            <div class="card-actions">
+                                <button title="Exporter">
+                                    <i class="fas fa-file-export"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="details-list">
+                            <div class="detail-item">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                                    <div>
+                                        <h4>Cycle en cours</h4>
+                                        <p id="cycle-name" class="data-placeholder">Chargement...</p>
+                                    </div>
+                                    <div class="status-indicator status-active">Jour <span id="current-day">--</span>/21</div>
+                                </div>
+                            </div>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0;">
+                                <div class="stat-card" style="background: var(--primary-extra-light);">
+                                    <div class="stat-icon" style="background: rgba(76, 175, 80, 0.2); color: var(--success);">
+                                        <i class="fas fa-egg"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3>Œufs en incubation</h3>
+                                        <div class="value" id="egg-count">--</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="stat-card" style="background: rgba(255, 152, 0, 0.08);">
+                                    <div class="stat-icon" style="background: rgba(255, 152, 0, 0.2); color: var(--accent);">
+                                        <i class="fas fa-stopwatch"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3>Temps écoulé</h3>
+                                        <div class="value" id="elapsed-time">-- heures</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="progress-container" style="margin: 25px 0;">
+                                <div class="progress-label">
+                                    <span>Début: <span id="start-date" class="data-placeholder">--/--/----</span></span>
+                                    <span>Progression</span>
+                                    <span>Fin: <span id="end-date" class="data-placeholder">--/--/----</span></span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="cycle-progress" style="width: 0%; background: var(--primary);"></div>
+                                </div>
+                            </div>
+                            
+                            <button class="btn btn-primary" style="width: 100%;">
+                                <i class="fas fa-plus-circle"></i> Ajouter un nouveau cycle
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Analyse IA -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-brain"></i>
+                                Analyse IA
+                            </div>
+                            <div class="card-actions">
+                                <button title="Actualiser">
+                                    <i class="fas fa-redo"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div style="margin: 15px 0 25px; text-align: center;">
+                            <div style="position: relative; display: inline-block;">
+                                <div style="width: 180px; height: 180px; border-radius: 50%; 
+                                            background: conic-gradient(var(--success) 0% 0%, var(--primary-light) 0% 100%);
+                                            display: flex; align-items: center; justify-content: center;">
+                                    <div style="width: 150px; height: 150px; border-radius: 50%; background: white; 
+                                                display: flex; align-items: center; justify-content: center; flex-direction: column;">
+                                        <div style="font-size: 32px; font-weight: 700; color: var(--success);" id="ia-success-rate">--%</div>
+                                        <div style="font-size: 14px; color: var(--text-light);">Taux de réussite</div>
+                                    </div>
+                                </div>
+                                <div style="position: absolute; top: 10px; right: 10px; background: var(--success); 
+                                            color: white; width: 32px; height: 32px; border-radius: 50%; 
+                                            display: flex; align-items: center; justify-content: center;">
+                                    <i class="fas fa-check"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 20px;">
+                            <h4>Recommandations de l'IA</h4>
+                            <ul style="list-style: none; margin-top: 15px;" id="ia-recommendations">
+                                <li style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px;">
+                                    <i class="fas fa-spinner fa-pulse" style="color: var(--info); margin-top: 3px;"></i>
+                                    <div>
+                                        <strong>Chargement des recommandations</strong>
+                                        <p style="font-size: 14px; color: var(--text-medium);">
+                                            En attente de données du système...
+                                        </p>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- Historique récent -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-history"></i>
+                                Historique récent
+                            </div>
+                            <div class="card-actions">
+                                <button title="Voir tout">
+                                    <i class="fas fa-expand"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <ul class="history-list" id="recent-history">
+                            <li class="history-item">
+                                <div class="history-icon" style="background: rgba(33, 150, 243, 0.15); color: var(--info);">
+                                    <i class="fas fa-spinner fa-pulse"></i>
+                                </div>
+                                <div class="history-info">
+                                    <div class="history-title">Chargement de l'historique</div>
+                                    <div class="history-time">En attente de connexion...</div>
+                                    <div class="history-desc">Aucune donnée disponible pour le moment</div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Configuration -->
+            <section id="configuration" class="section">
+                <div class="header">
+                    <h2>Configuration du système</h2>
+                    <div class="user-info">
+                        <div class="status-indicator status-active">
+                            <i class="fas fa-circle"></i>
+                            Mode configuration
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-ruler-combined"></i>
+                            Calibration des capteurs
+                        </div>
+                    </div>
+                    
+                    <div class="calibration-form">
+                        <div class="form-group">
+                            <label for="temp-offset">Correction température: <span id="temp-offset-value">0.0°C</span></label>
+                            <input type="range" min="-2" max="2" step="0.1" value="0" class="calibration-slider" id="temp-offset">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="humidity-offset">Correction humidité: <span id="humidity-offset-value">0%</span></label>
+                            <input type="range" min="-10" max="10" step="1" value="0" class="calibration-slider" id="humidity-offset">
+                        </div>
+                        
+                        <div class="calibration-buttons">
+                            <button class="btn btn-warning" id="calibration-test-btn">
+                                <i class="fas fa-vial"></i> Tester
+                            </button>
+                            <button class="btn btn-success" id="calibration-save-btn">
+                                <i class="fas fa-save"></i> Sauvegarder
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card" style="margin-top: 20px;">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-wifi"></i>
+                            Paramètres réseau
+                        </div>
+                    </div>
+                    
+                    <div style="padding: 15px;">
+                        <div class="form-group">
+                            <label for="server-ip">Adresse IP du Serveur:</label>
+                            <input type="text" id="server-ip" class="form-input" placeholder="Ex: 192.168.1.100" value="192.168.1.100">
+                        </div>
+                        <div class="form-group">
+                            <label for="server-port">Port du Serveur:</label>
+                            <input type="number" id="server-port" class="form-input" placeholder="Ex: 8765" value="8765">
+                        </div>
+                        <button class="btn btn-primary" id="connect-btn" style="width: 100%; margin-top: 15px;">
+                            <i class="fas fa-wifi"></i> Se Connecter
+                        </button>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Analyse IA -->
+            <section id="ia-analysis" class="section">
+                <div class="header">
+                    <h2>Analyse par Intelligence Artificielle</h2>
+                    <div class="user-info">
+                        <div class="status-indicator status-active">
+                            <i class="fas fa-brain"></i>
+                            IA active
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-chart-line"></i>
+                                Performance d'éclosion
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="hatch-chart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-lightbulb"></i>
+                                Recommandations IA
+                            </div>
+                        </div>
+                        <ul style="list-style: none; margin-top: 15px;" id="ia-recommendations-full">
+                            <li style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; padding: 12px; background: rgba(33, 150, 243, 0.05); border-radius: 8px;">
+                                <i class="fas fa-spinner fa-pulse" style="color: var(--info); margin-top: 3px;"></i>
+                                <div>
+                                    <strong>En attente de données</strong>
+                                    <p style="font-size: 14px; color: var(--text-medium); margin-top: 5px;">
+                                        L'analyse IA sera disponible après la connexion au système
+                                    </p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Historique -->
+            <section id="history" class="section">
+                <div class="header">
+                    <h2>Historique complet</h2>
+                    <div class="user-info">
+                        <button class="btn btn-outline">
+                            <i class="fas fa-download"></i> Exporter
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-history"></i>
+                            Journal des événements
+                        </div>
+                    </div>
+                    
+                    <ul class="history-list" id="full-history">
+                        <li class="history-item">
+                            <div class="history-icon" style="background: rgba(33, 150, 243, 0.15); color: var(--info);">
+                                <i class="fas fa-spinner fa-pulse"></i>
+                            </div>
+                            <div class="history-info">
+                                <div class="history-title">Chargement de l'historique</div>
+                                <div class="history-time">En attente de connexion...</div>
+                                <div class="history-desc">Aucune donnée disponible pour le moment</div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+            
+            <!-- Calendrier -->
+            <section id="calendar" class="section">
+                <div class="header">
+                    <h2>Calendrier d'incubation</h2>
+                    <div class="user-info">
+                        <button class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Nouveau cycle
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-calendar"></i>
+                            Programme d'incubation
+                        </div>
+                    </div>
+                    
+                    <div style="padding: 20px;">
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
+                            <div style="background: rgba(255, 152, 0, 0.1); padding: 15px; border-radius: 8px;">
+                                <div style="font-weight: 600; color: var(--accent);">Phase 1: Préparation (J1-J3)</div>
+                                <ul style="margin-top: 10px; padding-left: 20px; font-size: 14px;">
+                                    <li>Température: 38.0°C</li>
+                                    <li>Humidité: 60%</li>
+                                    <li>Rotation: Toutes les 3 heures</li>
+                                </ul>
+                            </div>
+                            <div style="background: rgba(76, 175, 80, 0.1); padding: 15px; border-radius: 8px;">
+                                <div style="font-weight: 600; color: var(--success);">Phase 2: Croissance (J4-J17)</div>
+                                <ul style="margin-top: 10px; padding-left: 20px; font-size: 14px;">
+                                    <li>Température: 37.5°C</li>
+                                    <li>Humidité: 55%</li>
+                                    <li>Rotation: Toutes les 2 heures</li>
+                                </ul>
+                            </div>
+                            <div style="background: rgba(33, 150, 243, 0.1); padding: 15px; border-radius: 8px;">
+                                <div style="font-weight: 600; color: var(--info);">Phase 3: Éclosion (J18-J21)</div>
+                                <ul style="margin-top: 10px; padding-left: 20px; font-size: 14px;">
+                                    <li>Température: 37.2°C</li>
+                                    <li>Humidité: 70%</li>
+                                    <li>Rotation: Aucune</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 25px;">
+                            <div style="font-weight: 600; margin-bottom: 10px; color: var(--primary-dark);">Progression actuelle: Jour <span id="current-day-calendar">--</span>/21</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="cycle-progress-calendar" style="width: 0%; background: var(--primary); height: 15px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Alertes -->
+            <section id="alerts" class="section">
+                <div class="header">
+                    <h2>Gestion des alertes</h2>
+                    <div class="user-info">
+                        <button class="btn btn-outline">
+                            <i class="fas fa-bell-slash"></i> Désactiver temporairement
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Alertes récentes
+                        </div>
+                    </div>
+                    
+                    <div style="padding: 20px;" id="alerts-list">
+                        <div class="alert-item">
+                            <div class="alert-title">En attente de données</div>
+                            <div class="alert-time">Aucune alerte pour le moment</div>
+                            <div class="alert-desc">Les alertes apparaîtront ici en temps réel après la connexion</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Paramètres -->
+            <section id="settings" class="section">
+                <div class="header">
+                    <h2>Paramètres du système</h2>
+                    <div class="user-info">
+                        <div class="status-indicator status-active">
+                            <i class="fas fa-circle"></i>
+                            Connecté
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="config-group">
+                        <div class="config-title">
+                            <i class="fas fa-user"></i>
+                            Compte utilisateur
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            <div>
+                                <label style="display: block; margin-bottom: 5px; font-weight: 500;">Nom</label>
+                                <input type="text" value="Jean Dupont" class="form-input" style="width: 100%;">
+                            </div>
+                            <div>
+                                <label style="display: block; margin-bottom: 5px; font-weight: 500;">Email</label>
+                                <input type="email" value="jean.dupont@example.com" class="form-input" style="width: 100%;">
+                            </div>
+                        </div>
+                        <button class="btn btn-outline" style="margin-top: 15px;">
+                            <i class="fas fa-save"></i> Enregistrer les modifications
+                        </button>
+                    </div>
+                    
+                    <div class="config-group">
+                        <div class="config-title">
+                            <i class="fas fa-bell"></i>
+                            Préférences de notification
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <input type="checkbox" id="temp-alerts" checked>
+                                <label for="temp-alerts">Alertes de température</label>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <input type="checkbox" id="humidity-alerts" checked>
+                                <label for="humidity-alerts">Alertes d'humidité</label>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <input type="checkbox" id="system-alerts" checked>
+                                <label for="system-alerts">Alertes système</label>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <input type="checkbox" id="ia-reports" checked>
+                                <label for="ia-reports">Rapports IA quotidiens</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="config-group">
+                        <div class="config-title">
+                            <i class="fas fa-power-off"></i>
+                            Maintenance système
+                        </div>
+                        <div style="display: flex; gap: 15px; margin-top: 10px;">
+                            <button class="btn btn-outline">
+                                <i class="fas fa-redo"></i> Redémarrer le système
+                            </button>
+                            <button class="btn btn-outline">
+                                <i class="fas fa-sync"></i> Mettre à jour
+                            </button>
+                            <button class="btn btn-danger">
+                                <i class="fas fa-power-off"></i> Éteindre
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <!-- Modal de configuration réseau ->
+    <div class="network-modal" id="network-modal">
+        <div class="network-content">
+            <div class="card-header">
+                <div class="card-title">Configuration Réseau</div>
+            </div>
+            <div class="network-form">
+                <div class="form-group">
+                    <label for="server-ip">Adresse IP du Serveur:</label>
+                    <input type="text" id="server-ip" class="form-input" placeholder="Ex: 192.168.1.100" value="192.168.1.100">
+                </div>
+                <div class="form-group">
+                    <label for="server-port">Port du Serveur:</label>
+                    <input type="number" id="server-port" class="form-input" placeholder="Ex: 8765" value="8765">
+                </div>
+                <button class="form-btn" id="connect-btn">
+                    <i class="fas fa-wifi"></i> Se Connecter
+                </button>
+                <div class="form-group" style="margin-top: 15px; text-align: center;">
+                    <p>Pour accéder à distance, assurez-vous que le système est connecté au même réseau WiFi.</p>
+                    <p style="font-size: 0.9rem; color: var(--text-light); margin-top: 10px;">
+                        <i class="fas fa-lightbulb"></i> Conseil: Utilisez l'adresse IP locale du PC où tourne le serveur
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+ <!-- Interface de connexion réseau ->
+        <div class="network-modal" id="network-modal">
+            <div class="network-content">
+                <div class="card-header">
+                    <div class="card-title">Configuration Réseau</div>
+                </div>
+                <div class="network-form">
+                    <div class="form-group">
+                        <label for="server-ip">Adresse IP du Serveur:</label>
+                        <input type="text" id="server-ip" class="form-input" placeholder="Ex: 192.168.1.100" value="192.168.38.11">
+                    </div>
+                    <div class="form-group">
+                        <label for="server-port">Port du Serveur:</label>
+                        <input type="number" id="server-port" class="form-input" placeholder="Ex: 8765" value="8765">
+                    </div>
+                    <button class="form-btn" id="connect-btn">
+                        <i class="fas fa-wifi"></i> Se Connecter
+                    </button>
+                    <div class="form-group" style="margin-top: 15px; text-align: center;">
+                        <p>Pour accéder à distance, assurez-vous que le système est connecté au même réseau WiFi.</p>
+                        <p style="font-size: 0.9rem; color: var(--gray); margin-top: 10px;">
+                            <i class="fas fa-lightbulb"></i> Conseil: Utilisez l'adresse IP locale du PC où tourne le serveur
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <!-- Écran de déconnexion -->
+    <div class="disconnected-screen" id="disconnected-screen">
+        <div class="disconnected-icon">
+            <i class="fas fa-wifi-slash"></i>
+        </div>
+        <h2>Système Déconnecté</h2>
+        <p>Veuillez configurer la connexion réseau pour accéder au système d'incubation.</p>
+        <button class="btn btn-primary" id="config-btn" style="margin-top: 20px;">
+            <i class="fas fa-cog"></i> Configurer la Connexion
+        </button>
+    </div>
+
+    <!-- Conteneur de notifications -->
+    <div class="notifications-container" id="notifications-container"></div>
+    
+    <!-- Bouton de chat -->
+    <button class="chat-toggle-btn" id="chat-toggle-btn">
+        <i class="fas fa-comment-dots"></i>
+    </button>
+    
+    <!-- Overlay du chat -->
+    <div class="chat-overlay" id="chat-overlay">
+        <div class="chat-container">
+            <div class="chat-header">
+                <div class="chat-title"><i class="fas fa-dove"></i> Assistant Avicole</div>
+                <button class="chat-close-btn" id="chat-close-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="chat-messages" id="chat-messages">
+                <div class="message bot-message">
+                    Bonjour ! Je suis votre expert en incubation avicole. Posez-moi vos questions sur la température, l'humidité, ou la gestion de votre incubateur !
+                    <div class="message-time" id="welcome-time"></div>
+                </div>
+            </div>
+            <div class="typing-indicator" id="typing-indicator">
+                L'assistant réfléchit <span>.</span><span>.</span><span>.</span>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="user-input" placeholder="Posez votre question...">
+                <button id="send-btn">Envoyer</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Éléments DOM
+        const navLinks = document.querySelectorAll('.nav-link');
+        const sections = document.querySelectorAll('.section');
+        const serverIpInput = document.getElementById('server-ip');
+        const serverPortInput = document.getElementById('server-port');
+        const connectBtn = document.getElementById('connect-btn');
+        const configBtn = document.getElementById('config-btn');
+        const disconnectedScreen = document.getElementById('disconnected-screen');
+        const connectionStatus = document.getElementById('connection-status');
+        const connectionText = document.getElementById('connection-text');
+        const temperatureEl = document.getElementById('temperature');
+        const humidityEl = document.getElementById('humidity');
+        const hatchRateEl = document.getElementById('hatch-rate');
+        const remainingTimeEl = document.getElementById('remaining-time');
+        const hatchDateEl = document.getElementById('hatch-date');
+        const tempProgress = document.getElementById('temp-progress');
+        const humidityProgress = document.getElementById('humidity-progress');
+        const calibrationValue = document.getElementById('calibration-value');
+        const calibrationProgress = document.getElementById('calibration-progress');
+        const calibrateBtn = document.getElementById('calibrate-btn');
+        const recalibrateBtn = document.getElementById('recalibrate-btn');
+        const decreaseTempBtn = document.getElementById('decrease-temp');
+        const increaseTempBtn = document.getElementById('increase-temp');
+        const decreaseHumidityBtn = document.getElementById('decrease-humidity');
+        const increaseHumidityBtn = document.getElementById('increase-humidity');
+        const tempOffsetSlider = document.getElementById('temp-offset');
+        const tempOffsetValue = document.getElementById('temp-offset-value');
+        const humidityOffsetSlider = document.getElementById('humidity-offset');
+        const humidityOffsetValue = document.getElementById('humidity-offset-value');
+        const calibrationTestBtn = document.getElementById('calibration-test-btn');
+        const calibrationSaveBtn = document.getElementById('calibration-save-btn');
+        const notificationsContainer = document.getElementById('notifications-container');
+        const hatchChartCanvas = document.getElementById('hatch-chart');
+        const iaSuccessRate = document.getElementById('ia-success-rate');
+        const recentHistory = document.getElementById('recent-history');
+        const fullHistory = document.getElementById('full-history');
+        const alertsList = document.getElementById('alerts-list');
+        const currentDayEl = document.getElementById('current-day');
+        const cycleProgress = document.getElementById('cycle-progress');
+        const startDateInput = document.getElementById('start-date');
+        const endDateEl = document.getElementById('end-date');
+        const elapsedTimeEl = document.getElementById('elapsed-time');
+        const iaRecommendations = document.getElementById('ia-recommendations');
+        const eggCountEl = document.getElementById('egg-count');
+        const cycleNameEl = document.getElementById('cycle-name');
+        const tempTrendEl = document.getElementById('temp-trend');
+        const humidityTrendEl = document.getElementById('humidity-trend');
+        const hatchTrendEl = document.getElementById('hatch-trend');
+        
+        // Variables d'état
+        let websocket = null;
+        let isConnected = false;
+        let currentData = {};
+        let notificationArchive = [];
+        let incubationStartDate = new Date(); // Date de début par défaut
+        let serverAddress = "";
+        let calibrationData = {
+            tempOffset: 0,
+            humidityOffset: 0
+        };
+        let hatchChart = null;
+        let lastTemp = null;
+        let lastHumidity = null;
+        let lastHatchRate = null;
+
+        // Navigation
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                
+                // Mettre à jour l'état actif
+                navLinks.forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+                
+                // Afficher la section cible
+                const target = link.getAttribute('data-target');
+                sections.forEach(section => {
+                    section.classList.remove('active');
+                    if (section.id === target) {
+                        section.classList.add('active');
+                    }
+                });
+            });
+        });
+        
+        // Initialiser l'interface
+        function initUI() {
+            // Initialiser la calibration
+            initCalibration();
+            
+            // Initialiser le graphique
+            initHatchChart();
+            
+            // Afficher l'écran de déconnexion par défaut
+            disconnectedScreen.style.display = 'flex';
+            
+            // Initialiser les valeurs par défaut
+            updateIncubationProgress();
+        }
+        
+        // Initialiser la calibration
+        function initCalibration() {
+            // Charger les données de calibration depuis localStorage
+            const savedCalibration = localStorage.getItem('calibrationData');
+            if (savedCalibration) {
+                calibrationData = JSON.parse(savedCalibration);
+                tempOffsetSlider.value = calibrationData.tempOffset;
+                humidityOffsetSlider.value = calibrationData.humidityOffset;
+                updateCalibrationDisplay();
+            }
+            
+            // Mettre à jour l'affichage des valeurs
+            tempOffsetSlider.addEventListener('input', () => {
+                calibrationData.tempOffset = parseFloat(tempOffsetSlider.value);
+                updateCalibrationDisplay();
+            });
+            
+            humidityOffsetSlider.addEventListener('input', () => {
+                calibrationData.humidityOffset = parseInt(humidityOffsetSlider.value);
+                updateCalibrationDisplay();
+            });
+            
+            // Bouton de test
+            calibrationTestBtn.addEventListener('click', () => {
+                showTemporaryNotification("Calibrage des capteurs en cours...", 'info', 'fa-ruler');
+            });
+            
+            // Bouton de sauvegarde
+            calibrationSaveBtn.addEventListener('click', () => {
+                localStorage.setItem('calibrationData', JSON.stringify(calibrationData));
+                showTemporaryNotification('Calibration sauvegardée avec succès', 'success');
+                addToHistory('Calibration sauvegardée', 'success', 'fa-save');
+            });
+        }
+        
+        // Mettre à jour l'affichage des valeurs de calibration
+        function updateCalibrationDisplay() {
+            tempOffsetValue.textContent = `${calibrationData.tempOffset > 0 ? '+' : ''}${calibrationData.tempOffset.toFixed(1)}°C`;
+            humidityOffsetValue.textContent = `${calibrationData.humidityOffset > 0 ? '+' : ''}${calibrationData.humidityOffset}%`;
+            
+            const newValue = 95 + Math.abs(calibrationData.tempOffset) * 2 + Math.abs(calibrationData.humidityOffset) * 0.5;
+            calibrationValue.textContent = Math.min(100, newValue) + '%';
+            calibrationProgress.style.width = Math.min(100, newValue) + '%';
+        }
+        
+        // Mettre à jour la progression de l'incubation
+        function updateIncubationProgress() {
+            const today = new Date();
+            const timeDiff = incubationStartDate ? today - incubationStartDate : 0;
+            const daysPassed = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+            const remainingDays = Math.max(0, 21 - daysPassed);
+            
+            currentDayEl.textContent = daysPassed + 1;
+            document.getElementById('current-day-calendar').textContent = daysPassed + 1;
+            remainingTimeEl.textContent = `${remainingDays}j ${12}h`;
+            
+            const progress = (daysPassed / 21) * 100;
+            cycleProgress.style.width = `${Math.min(100, progress)}%`;
+            document.getElementById('cycle-progress-calendar').style.width = `${Math.min(100, progress)}%`;
+            
+            // Mettre à jour le temps écoulé
+            const hoursPassed = Math.floor(timeDiff / (1000 * 60 * 60));
+            elapsedTimeEl.textContent = `${hoursPassed} heures`;
+            
+            // Mettre à jour les dates
+            hatchDateEl.textContent = incubationStartDate ? 
+                new Date(incubationStartDate.getTime() + 21 * 24 * 60 * 60 * 1000).toLocaleDateString() : 
+                '--/--/----';
+                
+            startDateInput.textContent = incubationStartDate ? 
+                incubationStartDate.toLocaleDateString() : 
+                '--/--/----';
+                
+            endDateEl.textContent = incubationStartDate ? 
+                new Date(incubationStartDate.getTime() + 21 * 24 * 60 * 60 * 1000).toLocaleDateString() : 
+                '--/--/----';
+        }
+
+        // Mettre à jour les tendances des données
+        function updateDataTrends(data) {
+            // Température
+            if (lastTemp !== null && data.temperature !== undefined) {
+                const diff = (data.temperature - lastTemp).toFixed(1);
+                const icon = diff > 0 ? 'fa-arrow-up' : diff < 0 ? 'fa-arrow-down' : 'fa-arrow-right';
+                const trendClass = diff > 0 ? 'up' : diff < 0 ? 'down' : '';
+                
+                tempTrendEl.innerHTML = `
+                    <i class="fas ${icon} ${trendClass}"></i>
+                    ${Math.abs(diff)}°C depuis la dernière heure
+                `;
+            }
+            
+            // Humidité
+            if (lastHumidity !== null && data.humidity !== undefined) {
+                const diff = (data.humidity - lastHumidity).toFixed(1);
+                const icon = diff > 0 ? 'fa-arrow-up' : diff < 0 ? 'fa-arrow-down' : 'fa-arrow-right';
+                const trendClass = diff > 0 ? 'up' : diff < 0 ? 'down' : '';
+                
+                humidityTrendEl.innerHTML = `
+                    <i class="fas ${icon} ${trendClass}"></i>
+                    ${Math.abs(diff)}% depuis la dernière heure
+                `;
+            }
+            
+            // Taux d'éclosion
+            if (lastHatchRate !== null && data.hatch_rate !== undefined) {
+                const diff = (data.hatch_rate - lastHatchRate).toFixed(1);
+                const icon = diff > 0 ? 'fa-arrow-up' : diff < 0 ? 'fa-arrow-down' : 'fa-arrow-right';
+                const trendClass = diff > 0 ? 'up' : diff < 0 ? 'down' : '';
+                
+                hatchTrendEl.innerHTML = `
+                    <i class="fas ${icon} ${trendClass}"></i>
+                    ${Math.abs(diff)}% depuis hier
+                `;
+            }
+            
+            // Mettre à jour les dernières valeurs
+            if (data.temperature !== undefined) lastTemp = data.temperature;
+            if (data.humidity !== undefined) lastHumidity = data.humidity;
+            if (data.hatch_rate !== undefined) lastHatchRate = data.hatch_rate;
+        }
+        
+        // Mettre à jour l'interface avec les données
+        function updateUI(data) {
+            console.log("Mise à jour de l'interface avec:", data);
+            
+            // Appliquer les corrections de calibration
+            const calibratedTemp = data.temperature !== undefined ? 
+                (parseFloat(data.temperature) + calibrationData.tempOffset) : 0;
+                
+            const calibratedHumidity = data.humidity !== undefined ? 
+                (parseFloat(data.humidity) + calibrationData.humidityOffset) : 0;
+            
+            // Mettre à jour les données des capteurs
+            if (data.temperature !== undefined) {
+                temperatureEl.textContent = `${calibratedTemp.toFixed(1)}°C`;
+                
+                // Mettre à jour la barre de progression
+                const tempProgressValue = ((calibratedTemp - 35) / 5) * 100;
+                tempProgress.style.width = `${Math.min(100, Math.max(0, tempProgressValue))}%`;
+            }
+            
+            if (data.humidity !== undefined) {
+                humidityEl.textContent = `${calibratedHumidity.toFixed(1)}%`;
+                
+                // Mettre à jour la barre de progression
+                const humidityProgressValue = ((calibratedHumidity - 40) / 40) * 100;
+                humidityProgress.style.width = `${Math.min(100, Math.max(0, humidityProgressValue))}%`;
+            }
+            
+            if (data.hatch_rate !== undefined) {
+                hatchRateEl.textContent = `${data.hatch_rate}%`;
+                iaSuccessRate.textContent = `${data.hatch_rate}%`;
+            }
+            
+            // Mettre à jour la date d'éclosion
+            if (incubationStartDate) {
+                const endDate = new Date(incubationStartDate);
+                endDate.setDate(endDate.getDate() + 21);
+                hatchDateEl.textContent = endDate.toLocaleDateString();
+            }
+            
+            // Mettre à jour le nom du cycle et le nombre d'œufs
+            if (data.cycle_name !== undefined) {
+                cycleNameEl.textContent = data.cycle_name;
+            }
+            
+            if (data.egg_count !== undefined) {
+                eggCountEl.textContent = data.egg_count;
+            }
+            
+            // Mettre à jour la date de début si nécessaire
+            if (data.start_date) {
+                incubationStartDate = new Date(data.start_date);
+            }
+            
+            // Toujours mettre à jour la progression
+            updateIncubationProgress();
+            
+            // Mettre à jour les tendances
+            updateDataTrends(data);
+            
+            // Mettre à jour les recommandations de l'IA (simulées)
+            if (data.temperature !== undefined && data.humidity !== undefined) {
+                const recommendations = [
+                    {
+                        title: "Optimisation de température",
+                        description: `La température actuelle est de ${calibratedTemp.toFixed(1)}°C.`,
+                        type: calibratedTemp > 37.8 ? "warning" : "info"
+                    },
+                    {
+                        title: "Niveau d'humidité",
+                        description: `L'humidité actuelle est de ${calibratedHumidity.toFixed(1)}%.`,
+                        type: calibratedHumidity < 50 || calibratedHumidity > 70 ? "warning" : "success"
+                    }
+                ];
+                updateIARecommendations(recommendations);
+            }
+        }
+        
+        // Mettre à jour les recommandations de l'IA
+        function updateIARecommendations(recommendations) {
+            const recommendationsContainer = document.getElementById('ia-recommendations');
+            const fullRecommendationsContainer = document.getElementById('ia-recommendations-full');
+            
+            recommendationsContainer.innerHTML = '';
+            fullRecommendationsContainer.innerHTML = '';
+            
+            recommendations.forEach(rec => {
+                const iconClass = rec.type === 'success' ? 'fa-check-circle' : 
+                                rec.type === 'warning' ? 'fa-exclamation-triangle' : 
+                                rec.type === 'info' ? 'fa-info-circle' : 'fa-lightbulb';
+                const bgClass = rec.type === 'success' ? 'rgba(76, 175, 80, 0.05)' : 
+                                rec.type === 'warning' ? 'rgba(255, 193, 7, 0.05)' : 
+                                'rgba(33, 150, 243, 0.05)';
+                
+                // Pour le tableau de bord
+                const recItem = document.createElement('li');
+                recItem.style.display = 'flex';
+                recItem.style.alignItems = 'flex-start';
+                recItem.style.gap = '10px';
+                recItem.style.marginBottom = '12px';
+                
+                recItem.innerHTML = `
+                    <i class="fas ${iconClass}" style="color: ${rec.type === 'success' ? 'var(--success)' : rec.type === 'warning' ? '#FF9800' : 'var(--info)'}; margin-top: 3px;"></i>
+                    <div>
+                        <strong>${rec.title}</strong>
+                        <p style="font-size: 14px; color: var(--text-medium);">${rec.description}</p>
+                    </div>
+                `;
+                
+                recommendationsContainer.appendChild(recItem);
+                
+                // Pour la page d'analyse complète
+                const fullRecItem = document.createElement('li');
+                fullRecItem.style.display = 'flex';
+                fullRecItem.style.alignItems = 'flex-start';
+                fullRecItem.style.gap = '10px';
+                fullRecItem.style.marginBottom = '12px';
+                fullRecItem.style.padding = '12px';
+                fullRecItem.style.background = bgClass;
+                fullRecItem.style.borderRadius = '8px';
+                
+                fullRecItem.innerHTML = `
+                    <i class="fas ${iconClass}" style="color: ${rec.type === 'success' ? 'var(--success)' : rec.type === 'warning' ? '#FF9800' : 'var(--info)'}; margin-top: 3px;"></i>
+                    <div>
+                        <strong>${rec.title}</strong>
+                        <p style="font-size: 14px; color: var(--text-medium); margin-top: 5px;">${rec.description}</p>
+                    </div>
+                `;
+                
+                fullRecommendationsContainer.appendChild(fullRecItem);
+            });
+        }
+        
+        // Afficher une notification temporaire
+        function showTemporaryNotification(message, level = 'info', icon = 'fa-info-circle') {
+            const notificationElement = document.createElement('div');
+            
+            let levelClass;
+            switch(level) {
+                case 'success':
+                    levelClass = 'notification-success';
+                    break;
+                case 'warning':
+                    levelClass = 'notification-warning';
+                    break;
+                case 'danger':
+                    levelClass = 'notification-danger';
+                    break;
+                default:
+                    levelClass = 'notification-info';
+            }
+            
+            notificationElement.className = `notification ${levelClass}`;
+            notificationElement.innerHTML = `
+                <i class="fas ${icon}"></i>
+                <span>${message}</span>
+            `;
+            notificationsContainer.prepend(notificationElement);
+            
+            // Supprimer après 5 secondes
+            setTimeout(() => {
+                notificationElement.style.animation = 'fadeOut 0.5s forwards';
+                setTimeout(() => {
+                    if (notificationElement.parentNode) {
+                        notificationElement.parentNode.removeChild(notificationElement);
+                    }
+                }, 500);
+            }, 5000);
+        }
+        
+        // Gestion des boutons de température
+        decreaseTempBtn.addEventListener('click', () => {
+            sendCommand('control', { 'chauffage': false, 'vent': true });
+        });
+        
+        increaseTempBtn.addEventListener('click', () => {
+            sendCommand('control', { 'chauffage': true, 'vent': false });
+        });
+        
+        // Gestion des boutons d'humidité
+        decreaseHumidityBtn.addEventListener('click', () => {
+            sendCommand('control', { 'humidification': false });
+        });
+        
+        increaseHumidityBtn.addEventListener('click', () => {
+            sendCommand('control', { 'humidification': true });
+        });
+        
+        // Envoyer une commande au serveur
+        function sendCommand(type, data) {
+            if (!isConnected || !websocket) {
+                showTemporaryNotification("Non connecté au système", 'warning');
+                return;
+            }
+            
+            const command = {
+                type: type,
+                ...data
+            };
+            
+            websocket.send(JSON.stringify(command));
+            
+            showTemporaryNotification(`Commande envoyée: ${type}`, 'info', 'fa-paper-plane');
+        }
+        
+        // Initialisation du graphique
+        function initHatchChart() {
+            const ctx = hatchChartCanvas.getContext('2d');
+            hatchChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['J1', 'J3', 'J5', 'J7', 'J9', 'J11', 'J13', 'J15', 'J17', 'J19', 'J21'],
+                    datasets: [{
+                        label: 'Taux d\'éclosion prévu',
+                        data: [65, 70, 75, 78, 82, 85, 88, 90, 92, 94, 95],
+                        borderColor: '#4CAF50',
+                        backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Performance actuelle',
+                        data: [68, 72, 76, 80, 83, 86, 89, 92, null, null, null],
+                        borderColor: '#FF9800',
+                        borderDash: [5, 5],
+                        backgroundColor: 'transparent',
+                        tension: 0.4,
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            min: 50,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: 'Taux d\'éclosion (%)'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Jour d\'incubation'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Gestion de la connexion WebSocket
+        function connectWebSocket() {
+            if (!serverAddress) return;
+            
+            try {
+                websocket = new WebSocket(`ws://${serverAddress}`);
+                
+                websocket.onopen = () => {
+                    isConnected = true;
+                    connectionStatus.className = 'connection-dot connected';
+                    connectionText.textContent = 'Connecté';
+                    showTemporaryNotification('Connexion établie avec le serveur', 'success');
+                    
+                    // Cacher l'écran de déconnexion
+                    disconnectedScreen.style.display = 'none';
+                    
+                    // Demander l'état initial
+                    sendCommand('get_status', {});
+                };
+                
+                websocket.onmessage = (event) => {
+                    try {
+                        const data = JSON.parse(event.data);
+                        console.log("Données reçues:", data);
+                        
+                        // Traiter les différents types de messages
+                        if (data.type === "sensor_data") {
+                            currentData = data.data;
+                            updateUI(currentData);
+                        } else if (data.type === "notification") {
+                            showTemporaryNotification(data.message, data.level);
+                        } else {
+                            // Si pas de type spécifié, traiter comme données de capteurs
+                            currentData = data;
+                            updateUI(currentData);
+                        }
+                        
+                    } catch (e) {
+                        console.error('Erreur traitement message:', e);
+                    }
+                };
+                
+                websocket.onclose = () => {
+                    isConnected = false;
+                    connectionStatus.className = 'connection-dot disconnected';
+                    connectionText.textContent = 'Déconnecté';
+                    showTemporaryNotification('Connexion perdue', 'danger');
+                    
+                    // Afficher l'écran de déconnexion
+                    disconnectedScreen.style.display = 'flex';
+                    
+                    // Tentative de reconnexion
+                    setTimeout(connectWebSocket, 3000);
+                };
+                
+                websocket.onerror = (error) => {
+                    showTemporaryNotification(`Erreur WebSocket: ${error}`, 'danger');
+                };
+            } catch (e) {
+                showTemporaryNotification('Erreur de connexion: ' + e.message, 'danger');
+            }
+        }
+        
+        // Configuration réseau
+        connectBtn.addEventListener('click', () => {
+            const ip = serverIpInput.value.trim();
+            const port = serverPortInput.value.trim();
+            
+            if (!ip || !port) {
+                showTemporaryNotification("Veuillez saisir l'adresse IP et le port", 'warning');
+                return;
+            }
+            
+            serverAddress = `${ip}:${port}`;
+            
+            // Sauvegarder la configuration
+            localStorage.setItem('serverConfig', JSON.stringify({ip, port}));
+            
+            // Se connecter au WebSocket
+            connectWebSocket();
+        });
+        
+        configBtn.addEventListener('click', () => {
+            disconnectedScreen.style.display = 'none';
+        });
+        
+        // Bouton de calibration
+        calibrateBtn.addEventListener('click', () => {
+            sendCommand('calibrate', { calibrate: true });
+        });
+        
+        // Mettre à jour la progression de l'incubation chaque minute
+        setInterval(updateIncubationProgress, 60000);
+        
+        // Initialisation
+        window.addEventListener('DOMContentLoaded', () => {
+            // Vérifier si une configuration existe dans le localStorage
+            const savedConfig = localStorage.getItem('serverConfig');
+            if (savedConfig) {
+                const config = JSON.parse(savedConfig);
+                serverIpInput.value = config.ip;
+                serverPortInput.value = config.port;
+                serverAddress = `${config.ip}:${config.port}`;
+                disconnectedScreen.style.display = 'none';
+                connectWebSocket();
+            } else {
+                disconnectedScreen.style.display = 'flex';
+            }
+            
+            initUI();
+        });
+
+        // =============== CHATBOT AVICOLE ===============
+        const chatToggleBtn = document.getElementById('chat-toggle-btn');
+        const chatOverlay = document.getElementById('chat-overlay');
+        const chatCloseBtn = document.getElementById('chat-close-btn');
+        const chatMessages = document.getElementById('chat-messages');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const typingIndicator = document.getElementById('typing-indicator');
+        const welcomeTime = document.getElementById('welcome-time');
+
+        // Initialiser l'heure du message de bienvenue
+        welcomeTime.textContent = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+        // Dataset du chatbot
+        const incubationDataset = [
+            // Salutations
+            { question: "Bonjour", intention: "salutation", reponse: "Bonjour ! Je suis votre expert en incubation avicole. Comment puis-je vous aider aujourd'hui?" },
+            { question: "salut", intention: "salutation", reponse: "Salut ! Prêt à répondre à toutes vos questions sur l'incubation." },
+            { question: "hello", intention: "salutation", reponse: "Hello ! Spécialiste en incubation à votre service. Quelle est votre question?" },
+            
+            // Température
+            { question: "Quelle est la température idéale?", intention: "temperature", reponse: "La température idéale pour l'incubation est de 37.5°C à 37.8°C. Elle peut varier légèrement selon les espèces et le stade d'incubation." },
+            { question: "température optimale", intention: "temperature", reponse: "Pour la plupart des volailles, maintenez 37.5°C les 18 premiers jours, puis 37.2°C les 3 derniers jours avant l'éclosion." },
+            
+            // Humidité
+            { question: "Quelle humidité idéale?", intention: "humidity", reponse: "L'humidité relative doit être de 50-60% pendant les 18 premiers jours, puis augmentée à 65-75% pendant les 3 derniers jours d'incubation." },
+            
+            // Rotation
+            { question: "Fréquence de rotation?", intention: "rotation", reponse: "Les œufs doivent être retournés au moins 3 à 5 fois par jour pendant les 18 premiers jours. Arrêtez de tourner les œufs les 3 derniers jours." },
+            
+            // Calibrage
+            { question: "Comment calibrer les capteurs?", intention: "calibration", reponse: "Pour calibrer : 1) Placez les capteurs dans un environnement contrôlé 2) Comparez avec une source fiable 3) Ajustez les valeurs dans la section Configuration. Consultez le manuel pour plus de détails." },
+            
+            // Problèmes
+            { question: "Problème d'éclosion", intention: "problems", reponse: "Les problèmes d'éclosion peuvent être causés par : température inconstante, humidité incorrecte, mauvaise rotation ou problèmes génétiques. Vérifiez vos paramètres et consultez l'historique pour détecter des anomalies." },
+            
+            // Fin de conversation
+            { question: "merci", intention: "courtoisie", reponse: "Je vous en prie ! N'hésitez pas si vous avez d'autres questions." },
+            { question: "au revoir", intention: "courtoisie", reponse: "Au revoir ! Passez une excellente journée avec votre incubation." }
+        ];
+
+        // Fonctions du chatbot
+        function cleanText(text) {
+            return text.toLowerCase().replace(/[^\w\séèàêâôûïüëç]/g, '');
+        }
+
+        function getResponse(userQuery) {
+            const cleanedQuery = cleanText(userQuery);
+            let bestMatch = null;
+            let bestScore = 0;
+            
+            for (const item of incubationDataset) {
+                const cleanedQuestion = cleanText(item.question);
+                const words1 = cleanedQuery.split(/\s+/);
+                const words2 = cleanedQuestion.split(/\s+/);
+                const commonWords = words1.filter(word => words2.includes(word));
+                const score = commonWords.length;
+                
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestMatch = item;
+                }
+            }
+            
+            if (bestMatch && bestScore > 0) {
+                return bestMatch.reponse;
+            } else {
+                return "Ma spécialité est l'incubation avicole. Pouvez-vous reformuler votre question en rapport avec l'incubation?";
+            }
+        }
+
+        function addMessage(text, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message');
+            messageDiv.classList.add(isUser ? 'user-message' : 'bot-message');
+            
+            const messageText = document.createElement('div');
+            messageText.textContent = text;
+            
+            const timeDiv = document.createElement('div');
+            timeDiv.classList.add('message-time');
+            timeDiv.textContent = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            messageDiv.appendChild(messageText);
+            messageDiv.appendChild(timeDiv);
+            
+            chatMessages.appendChild(messageDiv);
+            
+            // Faire défiler vers le bas
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function sendMessage() {
+            const message = userInput.value.trim();
+            if (!message) return;
+            
+            // Ajouter le message de l'utilisateur
+            addMessage(message, true);
+            userInput.value = '';
+            
+            // Afficher l'indicateur de saisie
+            typingIndicator.style.display = 'block';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // Simuler un délai de réflexion
+            setTimeout(() => {
+                typingIndicator.style.display = 'none';
+                const response = getResponse(message);
+                addMessage(response);
+            }, 1000 + Math.random() * 1000);
+        }
+
+        // Gestionnaires d'événements
+        chatToggleBtn.addEventListener('click', () => {
+            chatOverlay.style.display = 'flex';
+            setTimeout(() => {
+                chatOverlay.classList.add('active');
+                userInput.focus();
+            }, 10);
+        });
+
+        chatCloseBtn.addEventListener('click', () => {
+            chatOverlay.classList.remove('active');
+            setTimeout(() => {
+                chatOverlay.style.display = 'none';
+            }, 300);
+        });
+
+        sendBtn.addEventListener('click', sendMessage);
+
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Fermer le chat en cliquant à l'extérieur
+        chatOverlay.addEventListener('click', (e) => {
+            if (e.target === chatOverlay) {
+                chatOverlay.classList.remove('active');
+                setTimeout(() => {
+                    chatOverlay.style.display = 'none';
+                }, 300);
+            }
+        });
+    </script>
+</body>
+</html>
